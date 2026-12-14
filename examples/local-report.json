@@ -1,0 +1,52 @@
+{
+  "engine": "sqlite-memory",
+  "rows": 100000,
+  "hot_key_rows": 69979,
+  "query": "SELECT COUNT(*), COALESCE(SUM(amount_vnd), 0) FROM payment\n           WHERE merchant_id = ? AND day BETWEEN ? AND ? AND status = 'SUCCESS'",
+  "parameters": [
+    1,
+    10,
+    20
+  ],
+  "baseline": {
+    "plan": [
+      "SCAN payment"
+    ],
+    "result": [
+      11,
+      50211000
+    ],
+    "median_seconds": 0.0036751449999883334,
+    "samples_seconds": [
+      0.0032713649998186156,
+      0.0032528570000067702,
+      0.004147877999912453,
+      0.005176158000040232,
+      0.0036751449999883334,
+      0.003678600000057486,
+      0.0035951160000422533
+    ]
+  },
+  "optimized": {
+    "plan": [
+      "SEARCH payment USING COVERING INDEX ix_payment_lookup (merchant_id=? AND status=? AND day>? AND day<?)"
+    ],
+    "result": [
+      11,
+      50211000
+    ],
+    "median_seconds": 2.6140000954910647e-06,
+    "samples_seconds": [
+      4.6269999529613415e-06,
+      4.3560000904108165e-06,
+      2.7340001906850375e-06,
+      2.4629998733871616e-06,
+      2.6140000954910647e-06,
+      2.603999973871396e-06,
+      2.6140000954910647e-06
+    ]
+  },
+  "index_build_seconds": 0.08928323500003899,
+  "results_equal": true,
+  "speedup": 1405.946773425011
+}
